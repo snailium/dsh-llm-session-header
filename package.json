@@ -1,6 +1,6 @@
 {
   "name": "dsh-llm-session-header",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "DeepSeek Harness plugin: attaches a stable per-conversation session header to model requests routed to configured providers. Header name is configurable, so one plugin serves SMG (X-SMG-Routing-Key), OpenCode (x-opencode-session), and any other header-based affinity router.",
   "repository": {
     "type": "git",
@@ -59,7 +59,7 @@
   ],
   "license": "MIT",
   "peerDependencies": {
-    "@deepseek-ai/dsh-llm": "^0.1.7-rc.2 || >=0.2.0-rc.1 <0.2.1-0",
+    "@deepseek-ai/dsh-llm": "^0.1.7-rc.2 || >=0.2.0-rc.1 <0.2.2-0",
     "@deepseek-ai/schemastery": ">=3.18.4"
   },
   "peerDependenciesMeta": {

@@ -6,6 +6,36 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.4.1] — 2026-10-20
+
+### Fixed
+
+- **Widened the `@deepseek-ai/dsh-llm` peer range to cover dsh 0.2.1.** The previous
+  `^0.1.7-rc.2 || >=0.2.0-rc.1 <0.2.1-0` stops one patch-line short, and dsh 0.2.1 turns
+  that into a **hard load failure** rather than a warning: the profile reports
+  `skipping profile bundle "dsh-llm-session-header"` and refuses to mount the plugin at
+  all.
+
+  ```
+  dsh: skipping profile bundle "dsh-llm-session-header": Error: Plugin
+  dsh-llm-session-header@0.4.0 is incompatible with dsh 0.2.1-rc.2:
+  requirements {"@deepseek-ai/dsh-llm":"^0.1.7-rc.2 || >=0.2.0-rc.1 <0.2.1-0"}.
+  ```
+
+  The new range is `^0.1.7-rc.2 || >=0.2.0-rc.1 <0.2.2-0` — the 0.1.7 line plus the whole
+  0.2.x line, still excluding 0.2.2+ and 0.3+.
+
+  No code changed, because nothing needed to: verified on a real 0.2.1-rc.2 instance that
+  the plugin activates, the card renders its full form, a route picked from the dropdown
+  saves to the profile patch, and the injected header reaches the wire.
+
+  One upstream change worth recording, since it looks alarming in a dependency diff:
+  `@deepseek-ai/dsh-client-ui-primitives` is **no longer installed as its own package** in
+  0.2.1 (it was in 0.2.0, pulled in transitively). It is still available to client bundles,
+  because the Web frontend inlines it and seeds the module table. A card that
+  `require`s it by name keeps working; only tooling that looked for the package on disk
+  would notice.
+
 ## [0.4.0] — 2026-10-01
 
 ### Added
@@ -157,7 +187,8 @@ Verified against **dsh 0.1.7-rc.2** (session format 4).
   process-stable random uuid per session.
 - `debug` / `debugFile` diagnostics.
 
-[0.4.0]: https://github.com/snailium/dsh-llm-session-header/compare/v0.3.1...v0.4.0
+[0.4.1]: https://github.com/snailium/dsh-llm-session-header/compare/v0.4.0...v0.4.1
+[0.4.0]: https://github.com/snailium/dsh-llm-session-header/releases/tag/v0.4.0
 [0.3.1]: https://github.com/snailium/dsh-llm-session-header/releases/tag/v0.3.1
 [0.3.0]: https://github.com/snailium/dsh-llm-session-header/releases/tag/v0.3.0
 [0.2.0]: https://github.com/snailium/dsh-llm-session-header/releases/tag/v0.2.0
