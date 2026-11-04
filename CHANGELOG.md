@@ -6,6 +6,31 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.4.2] — 2026-11-04
+
+### Fixed
+
+- **Widened the `@deepseek-ai/dsh-llm` peer range to cover dsh 0.2.2.** The previous
+  `^0.1.7-rc.2 || >=0.2.0-rc.1 <0.2.2-0` stops one patch-line short, and dsh 0.2.2 turns
+  that into a **hard load failure** rather than a warning: the profile reports
+  `skipping profile bundle "dsh-llm-session-header"` and refuses to mount the plugin at
+  all.
+
+  ```
+  dsh: skipping profile bundle "dsh-llm-session-header": Error: Plugin
+  dsh-llm-session-header@0.4.1 is incompatible with dsh 0.2.2-rc.1:
+  requirements {"@deepseek-ai/dsh-llm":"^0.1.7-rc.2 || >=0.2.0-rc.1 <0.2.2-0"}.
+  ```
+
+  The new range is `^0.1.7-rc.2 || >=0.2.0-rc.1 <0.2.3-0` — the 0.1.7 line plus the whole
+  0.2.x line (including 0.2.2), still excluding 0.3+.
+
+  No code changed, because nothing needed to: verified on a real 0.2.2-rc.1 instance that
+  the plugin activates, the card renders its full form, a route picked from the dropdown
+  saves to the profile patch, and the injected header reaches the wire. All invariants a
+  third-party plugin keys on are unchanged between 0.2.1 and 0.2.2 (session format version,
+  token estimation constants, compact-spec arity, pruner allowed keys, error-string counts).
+
 ## [0.4.1] — 2026-10-20
 
 ### Fixed
@@ -187,6 +212,7 @@ Verified against **dsh 0.1.7-rc.2** (session format 4).
   process-stable random uuid per session.
 - `debug` / `debugFile` diagnostics.
 
+[0.4.2]: https://github.com/snailium/dsh-llm-session-header/compare/v0.4.1...v0.4.2
 [0.4.1]: https://github.com/snailium/dsh-llm-session-header/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/snailium/dsh-llm-session-header/releases/tag/v0.4.0
 [0.3.1]: https://github.com/snailium/dsh-llm-session-header/releases/tag/v0.3.1
