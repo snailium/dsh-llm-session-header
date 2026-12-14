@@ -341,6 +341,40 @@ Row title and description shown on DSH's Plugins list page are resolved by `@dee
 - English: `LLM session header`
 - Chinese: `LLM 会话路由请求头`
 
+### Settings page artwork and detail document
+
+Both are dsh-native and need no client code of our own — they are read from the
+package, not rendered by the card.
+
+**The icon.** The manifest declares one top-level field:
+
+```json
+"icon": "./assets/plugin-icon.svg"
+```
+
+dsh reads it relative to the manifest's directory, turns the image into a data
+URL, and shows it in three places: the row on the Plugins list, the header of
+the detail page, and each component row. The image is rendered, never parsed as
+markup, so it must be self-contained. `assets/` is in `files`, because a file
+that npm does not ship cannot be read. Supported formats are SVG, PNG, JPEG and
+WebP up to 256 KiB; without this field dsh falls back to its default artwork
+for third-party bundles. `tests/test.mjs` pins the declaration, the `files`
+entry, the size bound and the absence of external references.
+
+**The detail document** is the Markdown shown below the plugin's title. dsh
+picks the first that exists:
+
+1. the `meta.detail` path in `locale/<language>.json` (a `/`-separated path
+   relative to the package root, ending in `.md`; the language chain falls back
+   to `en`),
+2. the package's own `README.md`,
+3. for a plugin-index entry only, the README of the package's repository.
+
+We do not set `meta.detail`, so this page shows `README.md` as-is, including
+its tables, code fences and inline code. That is the same mechanism
+`dsh-mobile` uses. A curated `meta.detail` document is the escape hatch if the
+developer-facing README ever needs to differ from what a user should read first.
+
 The integration test boots the plugin, patches `fetch`, drives a real HTTP
 request through a local mock, and asserts per-route header routing. It covers
 the shipping `b70-smg` route by name, plus `x-opencode-session` parity.

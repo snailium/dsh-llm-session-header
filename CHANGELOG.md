@@ -6,7 +6,32 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.5.0] — 2026-12-14
+
+### Added
+
+- **A plugin icon, so the Plugins page no longer shows dsh's fallback artwork.**
+  The manifest now declares a top-level `"icon": "./assets/plugin-icon.svg"`, and
+  `assets/` joined `files` so the image actually ships. dsh reads the field
+  relative to the manifest directory, turns the image into a data URL, and
+  renders it on the Plugins list row, in the detail header, and on the
+  component row. The artwork is a self-contained SVG (indigo tile, a white
+  header bar carrying the routing-key dot, and body lines), well under the
+  256 KiB bound, so it also survives dark mode without any theme work.
+
+  A test pins the contract rather than the picture: the declaration, the `files`
+  entry, the size bound, and the absence of script or external references — an
+  icon is rendered as an image, so a reference outside the file would simply
+  fail to load.
+
+  Nothing changed in the client bundle. The detail document needs no code
+  either: dsh already renders the package README as Markdown, and it did
+  before this release. The README's new "Settings page artwork and detail
+  document" section records both mechanisms, including the `meta.detail`
+  locale override that would let a curated document replace the README.
+
 ## [0.4.3] — 2026-12-13
+
 
 ### Fixed
 
@@ -246,6 +271,7 @@ Verified against **dsh 0.1.7-rc.2** (session format 4).
   process-stable random uuid per session.
 - `debug` / `debugFile` diagnostics.
 
+[0.5.0]: https://github.com/snailium/dsh-llm-session-header/compare/v0.4.3...v0.5.0
 [0.4.3]: https://github.com/snailium/dsh-llm-session-header/compare/v0.4.2...v0.4.3
 [0.4.2]: https://github.com/snailium/dsh-llm-session-header/compare/v0.4.1...v0.4.2
 [0.4.1]: https://github.com/snailium/dsh-llm-session-header/compare/v0.4.0...v0.4.1

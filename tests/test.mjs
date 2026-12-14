@@ -351,6 +351,28 @@ test('locale files exist and contain proper title and description metadata', () 
   assert.ok(pkg.files.includes('locale'))
 })
 
+test('the package declares a self-contained icon that ships in the tarball', () => {
+  const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'))
+
+  // dsh reads a manifest `icon` relative to the manifest's directory and turns it
+  // into a data URL for the bundle card, the detail header and the component row.
+  assert.equal(pkg.icon, './assets/plugin-icon.svg')
+  assert.ok(pkg.files.includes('assets'), 'the icon must be in files or npm will not ship it')
+
+  const iconUrl = new URL(`../${pkg.icon.replace(/^\.\//, '')}`, import.meta.url)
+  const svg = readFileSync(iconUrl, 'utf8')
+
+  // dsh accepts SVG, PNG, JPEG and WebP up to 256 KiB.
+  assert.ok(Buffer.byteLength(svg) <= 256 * 1024)
+  assert.match(svg.trimStart(), /^<svg[\s>]/)
+
+  // "Self-contained" is a requirement, not a nicety: an icon is rendered as an
+  // image, so an external reference would simply fail to load.
+  assert.ok(!/<script/i.test(svg), 'an icon must not carry script')
+  const externalRefs = svg.match(/(?:xlink:)?href\s*=\s*["'](?!#)[^"']+["']/gi) ?? []
+  assert.deepEqual(externalRefs, [], 'an icon must not reference external resources')
+})
+
 test('Config schema defines defaults and descriptions on all fields', () => {
   assert.ok(Config.dict.headerName.meta.default === 'x-opencode-session')
   assert.ok(typeof Config.dict.headerName.meta.description === 'string')
