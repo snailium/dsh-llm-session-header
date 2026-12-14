@@ -9,11 +9,11 @@ implements conversation-affinity routing via a request header — SMG's
 
 | | |
 |---|---|
-| Verified against | dsh `0.1.7-rc.2`, `0.2.0-rc.2`, `0.2.1-rc.2` **and `0.2.2-rc.1`** (session format 4) |
+| Verified against | dsh `0.1.7-rc.2`, `0.2.0-rc.2`, `0.2.1-rc.2`, `0.2.2-rc.1` **and `0.3.0-rc.1`** (session format 4) |
 | Requires | Node `^22.19 \|\| >=24`; schemastery `>=3.18.4` for the settings card |
 | On older dsh | the plugin loads and injects as usual; the settings card is simply absent |
 
-The `peerDependencies` range on `@deepseek-ai/dsh-llm` is `^0.1.7-rc.2 || >=0.2.0-rc.1 <0.2.3-0`.
+The `peerDependencies` range on `@deepseek-ai/dsh-llm` is `^0.1.7-rc.2 || >=0.2.0-rc.1 <0.4.0-0`.
 **dsh enforces that range at load time**: a plugin whose requirements do not match is
 skipped with `skipping profile bundle … is incompatible with dsh <version>` and does not
 mount at all, so a range that stops one patch-line short breaks the plugin on a release it
@@ -39,6 +39,13 @@ Nothing needed to change for 0.2.2 either — only the peer range again. Verifie
 the wire). All invariants a third-party plugin keys on are unchanged between 0.2.1 and 0.2.2
 (session format version, token estimation constants, compact-spec arity, pruner allowed keys,
 error-string counts).
+
+Nothing needed to change for 0.3.0 either. `@deepseek-ai/dsh-llm` is **byte-identical** between
+0.2.2 and 0.3.0 and the `llm/stream` call site is unchanged, so this was a version-declaration
+fix rather than a compatibility fix. Verified on a real 0.3.0-rc.1 instance: same full-chain
+pass (activation, card render, save persists, live save without restart, header on the wire),
+and the full test suite passes with `DSH_020` pointed at the 0.3.0 install. The other 0.3.0
+changes live in packages this plugin does not touch.
 
 `npm test` runs `tests/compat-0.2.mjs`, which pins the schema and the live-save path against a
 0.2.x install when one is pointed at: `DSH_020=<prefix> npm run test:0.2`.
@@ -183,7 +190,7 @@ does not know about.
 > therefore registers into **`plugins.row.config`**, keyed
 > `dsh-llm-session-header#llm-session-header`, which is what puts a **Configure**
 > button on the row. Our settings namespace *is* the row id, so the row is the
-> right owner. (Verified on dsh 0.1.7-rc.2, 0.2.0-rc.2, 0.2.1-rc.2 and 0.2.2-rc.1, whose slot
+> right owner. (Verified on dsh 0.1.7-rc.2, 0.2.0-rc.2, 0.2.1-rc.2, 0.2.2-rc.1 and 0.3.0-rc.1, whose slot
 > contracts are byte-identical.)
 
 Leave a row's header blank to inherit the default header name. Saving writes the

@@ -6,6 +6,40 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.4.3] — 2026-12-13
+
+### Fixed
+
+- **Widened the `@deepseek-ai/dsh-llm` peer range to cover the dsh 0.3 line.** The previous
+  `^0.1.7-rc.2 || >=0.2.0-rc.1 <0.2.3-0` stops at the 0.2/0.3 boundary, and dsh enforces the
+  range at load time, so the plugin is skipped rather than warned about:
+
+  ```
+  dsh: skipping profile bundle "dsh-llm-session-header": Error: Plugin
+  dsh-llm-session-header@0.4.2 is incompatible with dsh 0.3.0-rc.1:
+  requirements {"@deepseek-ai/dsh-llm":"^0.1.7-rc.2 || >=0.2.0-rc.1 <0.2.3-0"}.
+  ```
+
+  The new range is `^0.1.7-rc.2 || >=0.2.0-rc.1 <0.4.0-0` — the 0.1.7 line plus the 0.2.x and
+  0.3.x lines, still excluding 0.4+.
+
+  No code changed. The peer package `@deepseek-ai/dsh-llm` is **byte-identical** between
+  0.2.2 and 0.3.0, and the `llm/stream` waterfall call site is unchanged, so this is a
+  version-declaration fix rather than a compatibility fix. Verified end to end on a real
+  0.3.0-rc.1 instance: the plugin activates, the card renders its full form, a route picked
+  from the dropdown saves to the profile patch, the save takes effect without a restart, and
+  the injected header reaches the wire.
+
+  Regression-checked at the manifest level, not just on 0.3.0: the same package boots without
+  a gate skip on 0.2.1-rc.2, 0.2.2-rc.1 and 0.3.0-rc.1 (`--dump-config` shows exactly one
+  `llm-session-header` row on each). The full test suite passes with `DSH_020` pointed at a
+  0.3.0 install.
+
+  The other 0.3.0 changes are in packages this plugin does not touch (`dsh-session`,
+  `dsh-api-session-controller`, the Web app patch layers). The invariants a third-party
+  plugin keys on are unchanged: session format version 4, `CHARS_PER_TOKEN` 4, the
+  headroom default, `resolveCompactSpec` arity, and the pruner's allowed keys.
+
 ## [0.4.2] — 2026-11-04
 
 ### Fixed
@@ -212,6 +246,7 @@ Verified against **dsh 0.1.7-rc.2** (session format 4).
   process-stable random uuid per session.
 - `debug` / `debugFile` diagnostics.
 
+[0.4.3]: https://github.com/snailium/dsh-llm-session-header/compare/v0.4.2...v0.4.3
 [0.4.2]: https://github.com/snailium/dsh-llm-session-header/compare/v0.4.1...v0.4.2
 [0.4.1]: https://github.com/snailium/dsh-llm-session-header/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/snailium/dsh-llm-session-header/releases/tag/v0.4.0
