@@ -6,7 +6,50 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.5.1] — 2026-12-27
+
+### Fixed
+
+- **Widened the `@deepseek-ai/dsh-llm` peer range to cover the dsh 0.4 line.** The previous
+  `^0.1.7-rc.2 || >=0.2.0-rc.1 <0.4.0-0` stops at the 0.3/0.4 boundary and dsh enforces the
+  range at load time, so the plugin is skipped:
+
+  ```
+  dsh: skipping profile bundle "dsh-llm-session-header": Error: Plugin
+  dsh-llm-session-header@0.5.0 is incompatible with dsh 0.4.0-rc.1:
+  requirements {"@deepseek-ai/dsh-llm":"^0.1.7-rc.2 || >=0.2.0-rc.1 <0.4.0-0"}.
+  ```
+
+  The new range is `^0.1.7-rc.2 || >=0.2.0-rc.1 <0.5.0-0` — the 0.1.7 line plus the 0.2.x,
+  0.3.x and 0.4.x lines, still excluding 0.5+.
+
+  No plugin code changed. `llm/stream` is still a waterfall with the same
+  `(options, next)` call site, `GenerateOptions.sessionId` is still present, and the
+  settings API and config form path are unchanged — verified end to end on a real
+  0.4.0-rc.1 instance: the plugin activates, the card is reachable from the component row's
+  Configure button, a route picked from the dropdown saves to the profile patch, the save
+  takes effect without a restart, and the injected header reaches the wire.
+
+  One upstream change is worth recording because it is the kind of thing a plugin can
+  stumble over: `@deepseek-ai/dsh-llm` itself now differs (it gained request-input token
+  estimation helpers such as `estimateRequestInputTokens` and `fitOutputCap`), so 0.2.2 →
+  0.3.0's byte-identity no longer holds; the parts this plugin uses are unchanged. The
+  `dsh-compaction-basic` default `headroomTokens` dropped from 65536 to
+  `DEFAULT_HEADROOM_TOKENS = 32768`; this plugin does not read compaction settings.
+
+  The 0.4.0 Plugins page moved to a two-pane layout with **Settings / Overview / Version
+  information** tabs. The bundle-level Settings tab renders the new `plugins.bundle.settings`
+  list slot; `plugins.row.config` is unchanged and still opens from the component row, which
+  is where this plugin registers its card. The README detail document still renders in the
+  Overview tab.
+
+  Regression-checked at the manifest level: the same package boots without a gate skip on
+  0.2.1-rc.2, 0.2.2-rc.1, 0.3.0-rc.1 and 0.4.0-rc.1 (`--dump-config` shows exactly one
+  `llm-session-header` row on each). The full test suite passes with `DSH_020` pointed at a
+  0.4.0 install.
+
 ## [0.5.0] — 2026-12-14
+
 
 ### Added
 
@@ -271,6 +314,7 @@ Verified against **dsh 0.1.7-rc.2** (session format 4).
   process-stable random uuid per session.
 - `debug` / `debugFile` diagnostics.
 
+[0.5.1]: https://github.com/snailium/dsh-llm-session-header/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/snailium/dsh-llm-session-header/compare/v0.4.3...v0.5.0
 [0.4.3]: https://github.com/snailium/dsh-llm-session-header/compare/v0.4.2...v0.4.3
 [0.4.2]: https://github.com/snailium/dsh-llm-session-header/compare/v0.4.1...v0.4.2
